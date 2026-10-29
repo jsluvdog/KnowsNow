@@ -1,0 +1,34 @@
+// KnowsNow search helper: a Cloudflare Worker on the free plan.
+// Nothing secret lives here (the repo is public). Settings you may change are in "vars".
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "knowsnow-search",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+
+  // Workers AI: 10,000 free "neurons" a day, reset at 00:00 UTC.
+  "ai": { "binding": "AI" },
+
+  // One small SQLite Durable Object keeps the daily counters (free plan supports these).
+  "durable_objects": { "bindings": [{ "name": "QUOTA", "class_name": "Quota" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Quota"] }],
+
+  // No request logs, so query text is never stored anywhere.
+  "observability": { "enabled": false },
+
+  "vars": {
+    // The live site's address, e.g. "https://knowsnow.pages.dev". Localhost is always allowed.
+    "ALLOWED_ORIGINS": "https://www.knowsnow.workers.dev",
+    // Workers AI model for both steps; RANK_MODEL, if set, is used for /rank instead.
+    // gpt-oss-20b wrote better searches and rankings than qwen3-30b in testing.
+    "MODEL": "@cf/openai/gpt-oss-20b",
+    "RANK_MODEL": "",
+    // Used when the main model errors or returns no usable JSON (fast and cheap).
+    "FALLBACK_MODEL": "@cf/qwen/qwen3-30b-a3b-fp8",
+    // gpt-oss thinks less on /understand: about 1–2 s instead of 3–12 s, similar searches.
+    "UNDERSTAND_EFFORT": "low",
+    // Each search is two AI calls (/understand + /rank). These count calls.
+    "DAILY_PER_IP": "40",
+    "DAILY_GLOBAL": "220"
+  }
+}

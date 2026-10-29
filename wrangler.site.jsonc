@@ -1,0 +1,17 @@
+// The KnowsNow site: the static export in ./out served as Workers static assets.
+// No script. Deploy from the repo root with
+//   ./worker/node_modules/.bin/wrangler deploy -c wrangler.site.jsonc
+// This file is never picked up on its own (Wrangler only auto-detects wrangler.json,
+// wrangler.jsonc and wrangler.toml), and the AI search Worker keeps its own config in
+// worker/wrangler.jsonc.
+{
+  "name": "www",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./out",
+    // /en/d/2026-10-27 and /en/d/2026-10-27/ both serve that page's index.html.
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "observability": { "enabled": false }
+}

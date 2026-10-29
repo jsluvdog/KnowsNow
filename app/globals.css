@@ -1,0 +1,589 @@
+@import "tailwindcss";
+
+/* The site is light-only. Tailwind's dark: variant would otherwise follow the visitor's
+   system setting and swap the liquid-glass components to their white-rim dark styles. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: var(--font-inter-tight), var(--font-noto-sc), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), var(--font-noto-sc), ui-monospace, monospace;
+  --font-terminal: var(--font-vt323), var(--font-noto-sc), ui-monospace, monospace;
+  --breakpoint-desk: 861px;
+
+  --color-ink: #111318;
+  --color-ink-2: #3d424c;
+  --color-accent: #8ff2cc;
+}
+
+:root {
+  color-scheme: light;
+  /* Neutral studio grey: a soft pool of light left of centre falling off to deeper grey. */
+  --bg-light: #d8d8d9;
+  --bg-mid: #bfbfc1;
+  --bg-deep: #a2a2a4;
+  /* One outer margin for the page on desktop, shared by the wordmark, bubbles and header. */
+  --page-x: 16px;
+}
+@media (min-width: 861px) {
+  :root {
+    --page-x: clamp(40px, calc(9vw - 50px), 130px);
+    /* Bubbles column: centred in the open space between the page margin and the
+       character's left reach (centre + 0.1u - 1.0u, one unit = hero height / 3.59;
+       see components/scene/layout.ts), never left of the page margin. 128px is half
+       the bubble width. */
+    --bubbles-x: max(var(--page-x), calc((var(--page-x) + 50vw - 25.07svh - 16px) / 2 - 128px));
+    /* The open panel's text starts after the bubble column (256px wide) plus a gap. */
+  }
+}
+
+body {
+  background: radial-gradient(ellipse 85% 80% at 38% 48%, var(--bg-light) 0%, var(--bg-mid) 55%, var(--bg-deep) 100%) fixed;
+  color: var(--color-ink);
+}
+
+/* Soft neutral light and shade behind everything, so the glass has something to blur. */
+.blobs {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.blobs span {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(80px);
+  opacity: 0.55;
+}
+.blobs span:nth-child(1) { width: 46vw; height: 46vw; left: 6vw; top: 18vh; background: #e6e6e7; }
+.blobs span:nth-child(2) { width: 40vw; height: 40vw; right: -8vw; top: -14vh; background: #959597; }
+.blobs span:nth-child(3) { width: 34vw; height: 34vw; right: 16vw; bottom: -14vh; background: #b2b2b4; }
+
+/* Light vignette over the hero. */
+.vignette {
+  background: radial-gradient(ellipse 80% 75% at 55% 50%, transparent 55%, rgba(0, 0, 0, 0.14) 100%);
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.42);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 30px -12px rgba(20, 24, 33, 0.22),
+    0 2px 6px -2px rgba(20, 24, 33, 0.08);
+}
+
+/* Frosted layer under the liquid-glass bubbles (components/ui/liquid-glass-button.tsx).
+   Safari and Firefox ignore the SVG-filter backdrop, so this is what they show; in
+   Chromium the liquid distortion sits on top of it. */
+.liquid-glass-fallback {
+  -webkit-backdrop-filter: blur(var(--bubble-blur, 20px)) saturate(1.6);
+  backdrop-filter: blur(var(--bubble-blur, 20px)) saturate(1.6);
+  background: rgba(255, 255, 255, calc(1.5 * var(--bubble-fill, 1)));
+}
+/* The selected bubble is near-black: its frosted layer can paint above the button's own
+   fill (when the button is scaled or floating), so that layer turns dark too. */
+[aria-pressed="true"] > .liquid-glass-fallback {
+  background: rgba(17, 19, 24, 0.9);
+}
+
+/* Green marker beside a bubble, in the greeting's colour and hairline edge. */
+.bubble-marker {
+  color: #14c745;
+  /* A tight phosphor bloom, just enough to read as a lit CRT glyph. */
+  filter: drop-shadow(0 0 1px rgba(40, 230, 95, 0.7)) drop-shadow(0 0 3px rgba(40, 230, 95, 0.28));
+  opacity: 0;
+  transform: translate(6px, -50%);
+  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Shown beside the selected bubble, the one under the mouse, and the one with keyboard focus. */
+.bubble-marker.is-on,
+.bubble-float:has(:focus-visible) .bubble-marker {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .bubble-float:hover .bubble-marker {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bubble-marker { transition: opacity 0.2s ease; transform: translate(0, -50%); }
+}
+
+/* Chinese pages: CJK glyphs get a face that matches the text around them, while every
+   Latin letter and number keeps its current font (fonts are chosen glyph by glyph, and
+   each stack starts with the Latin face). English pages never match this selector. */
+html[lang="zh-Hans"] {
+  --font-sans: var(--font-inter-tight), var(--font-noto-sc-zh), sans-serif;
+  /* Noto after the subset pixel face: Chinese typed by visitors or returned by a live
+     search may use characters the subset does not have. */
+  --font-terminal: var(--font-vt323), var(--font-pixel-zh), var(--font-noto-sc-zh), monospace;
+  --font-mono: var(--font-jetbrains), var(--font-pixel-zh-mono), monospace;
+}
+/* Chinese paragraphs need a little more leading than Latin at the same size. */
+html[lang="zh-Hans"] .day-content :where(p, li) {
+  line-height: 1.75;
+}
+
+/* The pointer is over the 3D character (set by a raycast in Character.tsx). */
+html.over-character {
+  cursor: pointer;
+}
+
+/* Opening sequence (lib/intro.ts). The bubbles wait hidden, rise one by one, and only
+   start floating once the sequence is done. Transform-only, so nothing shifts layout. */
+.intro .bubble-float {
+  opacity: 0;
+  translate: 0 18px;
+}
+.intro.intro-bubbles .bubble-float {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 0.4s ease calc(var(--i, 0) * 90ms),
+    translate 0.55s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 90ms);
+}
+.intro:not(.intro-done) .bubble-float {
+  animation-play-state: paused;
+}
+.intro-skip .bubble-float {
+  transition: none !important;
+}
+/* Stand-in for the screen while the 3D scene loads: a thin flickering phosphor line. */
+.crt-line {
+  background: #e6fff0;
+  box-shadow: 0 0 10px 2px rgba(170, 255, 205, 0.55);
+  animation: crt-flicker 0.9s steps(6) infinite;
+}
+@keyframes crt-flicker {
+  0%, 100% { opacity: 1; }
+  30% { opacity: 0.55; }
+  55% { opacity: 0.9; }
+  75% { opacity: 0.4; }
+}
+/* Reduced motion: no sequence, just a quick fade in. */
+.intro-fade .hero-fade,
+.intro-fade #bubbles {
+  animation: intro-fade 0.3s ease both;
+}
+@keyframes intro-fade {
+  from { opacity: 0; }
+}
+
+/* Each bubble drifts a few pixels up and down around its place, out of step with the others. */
+@keyframes bubble-float {
+  0%, 100% { transform: translateY(calc(var(--float-amp, 5px) * -1)); }
+  50% { transform: translateY(var(--float-amp, 5px)); }
+}
+.bubble-float {
+  animation: bubble-float var(--float-dur, 5s) ease-in-out var(--float-delay, 0s) infinite;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bubble-float { animation: none; }
+}
+
+/* Static polished-gunmetal wordmark: a dark chrome ramp clipped to the letters, with a
+   hairline dark edge and a light lower lip so it reads cleanly on the grey backdrop. */
+.metal-text {
+  color: #4b5058;
+  background: linear-gradient(180deg, #737a85 0%, #363b44 34%, #0f1114 50%, #262a31 58%, #666d77 80%, #262a30 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 0.5px rgba(10, 12, 16, 0.4)) drop-shadow(0 1px 0 rgba(255, 255, 255, 0.55))
+    drop-shadow(0 1px 1.5px rgba(10, 12, 16, 0.22));
+}
+
+.glass-dark {
+  background: rgba(17, 19, 24, 0.74);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 18px 40px -16px rgba(10, 12, 16, 0.45);
+}
+
+:where(a, button):focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+/* Fluorescent green terminal text on a transparent background: saturated glyphs with no
+   halo or bloom on their edges (see Greeting.tsx). */
+.terminal-core {
+  position: relative;
+  color: #00b52f;
+  /* A crisp hairline edge (not a glow) so the green holds against the grey backdrop. */
+  -webkit-text-stroke: 0.55px #03511a;
+}
+/* One-pixel lines read lighter than the stroked letters, so the heart sits a shade deeper. */
+.terminal-core .heart-icon {
+  color: #00962a;
+}
+.terminal-sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* A narrow band of lighter green travels across the letters every few seconds (colour only, no glow). */
+.terminal-sweep {
+  color: #3dff6e;
+  -webkit-mask-image: linear-gradient(105deg, transparent 42%, #000 50%, transparent 58%);
+  mask-image: linear-gradient(105deg, transparent 42%, #000 50%, transparent 58%);
+  -webkit-mask-size: 300% 100%;
+  mask-size: 300% 100%;
+  animation: terminal-sweep 7s cubic-bezier(0.45, 0, 0.25, 1) 0.6s infinite;
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+}
+@keyframes terminal-sweep {
+  0% { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+  28%, 100% { -webkit-mask-position: 0% 0; mask-position: 0% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .terminal-sweep { display: none; }
+}
+
+/* In the narrow left-column slot the greeting is set a size smaller. */
+.greeting-slot[data-compact] .terminal {
+  font-size: 22px;
+}
+
+@keyframes caret {
+  50% { opacity: 0; }
+}
+.caret {
+  animation: caret 1s steps(1) infinite;
+}
+
+/* Page chrome under the open panel would show through the glass as a smudge. */
+.under-panel {
+  transition: opacity 0.25s ease;
+}
+[data-panel="open"] .under-panel {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Search prompt and results under the greeting (TerminalSearch.tsx): the same green
+   pixel face, no boxes. Result text is a deeper green so small lines stay readable. */
+/* The prompt line stays at 24px or more everywhere, so its lighter typed text counts as
+   large text for contrast (3:1). */
+.greeting-slot[data-compact] .term-prompt {
+  font-size: 24px;
+}
+/* The field and the mirror behind it (which carries the cursor) must wrap identically. */
+.term-input,
+.term-mirror {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.term-input {
+  scrollbar-width: none;
+}
+/* The visible placeholder is drawn by the mirror; the native one stays for assistive tech. */
+.term-input::placeholder {
+  color: transparent;
+  -webkit-text-stroke-color: transparent;
+}
+/* Idle (empty, focused or not): the line looks exactly like the greeting. While typing,
+   the text is lighter: 80% keeps its dark edge at about 3.2:1 on the grey. */
+.term-input {
+  transition: opacity 150ms ease;
+}
+.term-input[data-typing] {
+  opacity: 0.8;
+}
+.term-log {
+  color: #04752a;
+  -webkit-text-stroke: 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(4 117 42 / 0.35) transparent;
+}
+.term-indent {
+  padding-left: 1.2em;
+}
+/* "→ link": a wrapped link lines up under the start of the link, not under the arrow. */
+.term-hang {
+  padding-left: 2.4em;
+  text-indent: -1.2em;
+}
+/* Long names, links and Chinese text wrap at the column edge instead of overflowing. */
+.term-line {
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.term-echo,
+.term-name {
+  color: #00a12a;
+  -webkit-text-stroke: 0.45px #03511a;
+}
+.term-tag,
+.term-dim {
+  color: #2f7d45;
+  opacity: 0.85;
+}
+/* The underline is drawn under typed characters only. */
+.term-link .typed {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.term-link:hover {
+  color: #00b52f;
+}
+.term-link:focus-visible,
+.term-input:focus-visible {
+  outline: none;
+}
+.term-link:focus-visible {
+  background: rgb(0 181 47 / 0.15);
+}
+/* Characters still waiting to be typed hold their place but are not drawn. */
+.untyped {
+  color: transparent;
+  -webkit-text-stroke-color: transparent;
+  text-decoration-color: transparent;
+}
+/* Narrow desktops: results print right of the body, below the head (GreetingSlot.tsx). */
+.greeting-slot[data-compact] .term-out {
+  position: absolute;
+  left: var(--log-x);
+  top: var(--log-y);
+  width: var(--log-w);
+  height: var(--log-h);
+  margin: 0;
+  font-size: 17px;
+}
+
+/* Keyboard focus: a thin green rule under the prompt line (no box). */
+.term-prompt:focus-within .term-field {
+  box-shadow: 0 2px 0 rgb(0 181 47 / 0.55);
+}
+/* AI search: why a result fits, under its name. */
+.term-reason {
+  color: #04752a;
+}
+
+/* Content panel (Panel.tsx, PanelContent.tsx): lighter glass cards inside the glass
+   panel, quiet underlined links, and a visible ring for keyboard focus. */
+.panel-card {
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 8px 22px -14px rgba(20, 24, 33, 0.28);
+}
+.panel-link {
+  text-decoration: underline;
+  text-decoration-color: rgb(17 19 24 / 0.4);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.15s ease, color 0.15s ease;
+}
+.panel-link:hover {
+  color: var(--color-ink);
+  text-decoration-color: currentColor;
+}
+.panel-link:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+.panel-scroll:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -6px;
+  border-radius: 24px;
+}
+.panel-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(17 19 24 / 0.25) transparent;
+}
+
+/* Flat CSS character, shown when WebGL is unavailable or data saver is on
+   (components/FlatCharacter.tsx). Sizes mirror the 3D framing: the hero is the size
+   container and one world unit is 27.86cqh. --gx/--gy (-1..1) point at the cursor. */
+.flat-scene {
+  container-type: size;
+}
+.flat-char {
+  --gx: 0;
+  --gy: 0;
+  --cx: 50%;
+  position: absolute;
+  inset: 0;
+}
+@media (min-width: 861px) {
+  .flat-char { --cx: calc(50% + 2.79cqh); }
+}
+.flat-char > * {
+  position: absolute;
+  left: var(--cx);
+  transform: translate(-50%, -50%);
+}
+.flat-shadow {
+  top: calc(50% + 37.6cqh);
+  width: 36cqh;
+  height: 4cqh;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(20, 24, 33, 0.4), rgba(20, 24, 33, 0));
+}
+/* Cream bell-shaped body on two small feet; the head floats above it on a glowing ring. */
+.flat-foot {
+  top: calc(50% + 35.2cqh);
+  width: 8.6cqh;
+  height: 4cqh;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ece7db, #cfc8b8);
+}
+.flat-foot:nth-child(2) { left: calc(var(--cx) - 7.6cqh); }
+.flat-foot:nth-child(3) { left: calc(var(--cx) + 7.6cqh); }
+.flat-body {
+  top: calc(50% + 20.4cqh);
+  width: 35cqh;
+  height: 23cqh;
+  border-radius: 46% 46% 30% 30% / 75% 75% 25% 25%;
+  background: radial-gradient(ellipse 70% 60% at 38% 28%, #fbf9f4 0%, #ece7db 55%, #d6cfbf 100%);
+  box-shadow: inset 0 -1.2cqh 1.6cqh rgba(80, 70, 50, 0.16);
+}
+.flat-body::after {
+  /* Seam near the base. */
+  content: "";
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  top: 80%;
+  height: 1px;
+  background: rgba(80, 70, 50, 0.25);
+}
+.flat-ring {
+  top: calc(50% + 5.3cqh);
+  width: 11.7cqh;
+  height: 0.9cqh;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 1.4cqh rgba(143, 242, 204, 0.85);
+  opacity: 0.8;
+}
+.flat-head {
+  top: calc(50% - 15.6cqh);
+  width: 45.1cqh;
+  height: 35.1cqh;
+  border-radius: 4.5cqh;
+  background: linear-gradient(160deg, #f1ecdf 0%, #e7e1d3 45%, #d4ccba 100%);
+  box-shadow:
+    inset 0 0.5cqh 0.6cqh rgba(255, 255, 255, 0.7),
+    inset 0 -0.8cqh 1.2cqh rgba(80, 70, 50, 0.18),
+    0 2cqh 4cqh -1cqh rgba(20, 24, 33, 0.35);
+  transform: translate(-50%, -50%) perspective(120cqh) rotateY(calc(var(--gx) * 14deg)) rotateX(calc(var(--gy) * 8deg));
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.flat-screen {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 1.67cqh);
+  width: 37.9cqh;
+  height: 27.9cqh;
+  transform: translate(-50%, -50%);
+  border-radius: 1.4cqh;
+  background: #17191d;
+  display: grid;
+  place-items: center;
+}
+.flat-screen::after {
+  /* Scanlines and a soft glass highlight over the face. */
+  content: "";
+  position: absolute;
+  inset: 0.6cqh;
+  border-radius: 3.5cqh;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 35%, rgba(255, 255, 255, 0) 55%),
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.28) 0 2px, transparent 2px 4px);
+  pointer-events: none;
+}
+.flat-face {
+  position: relative;
+  width: 35.7cqh;
+  height: 26.7cqh;
+  border-radius: 3.7cqh;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 50%, #10201c 0%, #040706 70%);
+}
+.flat-face > * {
+  position: absolute;
+  background: var(--color-accent);
+  box-shadow: 0 0 1.2cqh rgba(143, 242, 204, 0.75);
+  transform: translate(calc(var(--gx) * 3.2cqh - 50%), calc(var(--gy) * 2.1cqh - 50%));
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.flat-eye {
+  top: 41.7%;
+  width: 15.2%;
+  height: 24%;
+  border-radius: 23%;
+  animation: flat-blink 5.3s infinite;
+}
+.flat-eye:nth-child(1) { left: 32%; }
+.flat-eye:nth-child(2) { left: 68%; }
+.flat-mouth {
+  top: 68%;
+  left: 50%;
+  width: 13.3%;
+  height: 1.6%;
+  border-radius: 9999px;
+}
+.flat-light {
+  position: absolute;
+  right: 6.5%;
+  bottom: 4.5%;
+  width: 1cqh;
+  height: 1cqh;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 0.8cqh var(--color-accent);
+}
+/* A blink every few seconds: the eyes close to a line and open again. */
+@keyframes flat-blink {
+  0%, 95%, 100% { scale: 1 1; }
+  97% { scale: 1 0.08; }
+}
+/* No pointer for a while: the eyes and head wander slowly on their own. */
+.flat-char[data-idle] .flat-face > * {
+  animation: flat-wander 11s ease-in-out infinite;
+}
+.flat-char[data-idle] .flat-eye {
+  animation: flat-wander 11s ease-in-out infinite, flat-blink 5.3s infinite;
+}
+.flat-char[data-idle] .flat-head {
+  animation: flat-turn 11s ease-in-out infinite;
+}
+@keyframes flat-wander {
+  0%, 100% { translate: 0 0; }
+  25% { translate: 2.4cqh -0.8cqh; }
+  50% { translate: -1.2cqh 1cqh; }
+  75% { translate: -2.6cqh -0.6cqh; }
+}
+@keyframes flat-turn {
+  0%, 100% { rotate: y 0deg; }
+  25% { rotate: y 6deg; }
+  75% { rotate: y -6deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flat-char *,
+  .flat-char[data-idle] * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "_about": "Chinese -> English search terms for the terminal search (lib/search/terms.ts). Grouped only for reading; every group is merged into one lookup, longest Chinese term first. Values are what GitHub and Hugging Face are searched with, so keep them short and in the words project names and descriptions actually use. To add a term, put it in any group.",
+
+  "ai": {
+    "人工智能": "ai", "智能": "ai", "大模型": "llm", "大语言模型": "llm", "语言模型": "language model",
+    "模型": "model", "开源模型": "open model", "多模态": "multimodal", "视觉语言模型": "vision language model",
+    "智能体": "agent", "代理": "agent", "多智能体": "multi agent", "工作流": "workflow", "自动化": "automation",
+    "提示词": "prompt", "提示工程": "prompt engineering", "上下文": "context", "记忆": "memory",
+    "知识库": "knowledge base", "检索增强": "rag", "检索增强生成": "rag", "检索": "retrieval",
+    "向量": "vector", "向量数据库": "vector database", "嵌入": "embedding", "向量化": "embedding",
+    "微调": "fine tuning", "训练": "training", "预训练": "pretraining", "推理": "inference",
+    "推理加速": "inference acceleration", "量化模型": "quantization", "模型量化": "quantization", "蒸馏": "distillation",
+    "强化学习": "reinforcement learning", "机器学习": "machine learning", "深度学习": "deep learning",
+    "神经网络": "neural network", "数据集": "dataset", "标注": "annotation", "数据标注": "data labeling",
+    "评测": "benchmark", "基准": "benchmark", "排行榜": "leaderboard", "对齐": "alignment",
+    "幻觉": "hallucination", "思维链": "chain of thought", "函数调用": "function calling", "工具调用": "tool calling",
+    "本地部署": "local", "本地运行": "local", "离线": "offline", "部署": "deployment", "端侧": "on device",
+    "聊天机器人": "chatbot", "对话": "chat", "聊天": "chat", "助手": "assistant", "问答": "question answering",
+    "摘要": "summarization", "总结": "summarization", "翻译": "translation", "机器翻译": "machine translation",
+    "分类": "classification", "情感分析": "sentiment analysis", "命名实体识别": "ner",
+    "文本生成": "text generation", "文本": "text", "长文本": "long context"
+  },
+
+  "vision": {
+    "绘画": "image generation", "画图": "image generation", "生图": "image generation", "文生图": "text to image",
+    "图生图": "image to image", "图像生成": "image generation", "图片生成": "image generation", "ai绘画": "image generation",
+    "图像": "image", "图片": "image", "照片": "photo", "头像": "avatar", "壁纸": "wallpaper",
+    "图像编辑": "image editing", "修图": "photo editing", "抠图": "background removal", "去背景": "background removal",
+    "去水印": "watermark removal", "超分": "super resolution", "超分辨率": "super resolution", "放大": "upscaler",
+    "高清修复": "upscaler", "老照片修复": "photo restoration", "图像修复": "inpainting", "上色": "colorization",
+    "换脸": "face swap", "人脸识别": "face recognition", "人脸": "face", "姿态估计": "pose estimation",
+    "目标检测": "object detection", "检测": "detection", "图像分割": "segmentation", "分割": "segmentation",
+    "识别": "recognition", "图像识别": "image recognition", "文字识别": "ocr", "光学字符识别": "ocr",
+    "扫描": "scan", "截图": "screenshot", "视觉": "vision", "计算机视觉": "computer vision",
+    "扩散模型": "diffusion", "风格迁移": "style transfer", "深度估计": "depth estimation",
+    "视频": "video", "视频生成": "video generation", "文生视频": "text to video", "图生视频": "image to video",
+    "视频编辑": "video editing", "剪辑": "video editing", "字幕": "subtitles", "视频字幕": "subtitles",
+    "直播": "live streaming", "录屏": "screen recording", "动画": "animation", "动作捕捉": "motion capture",
+    "数字人": "digital human", "虚拟人": "avatar", "口型同步": "lip sync"
+  },
+
+  "3d": {
+    "三维": "3d", "立体": "3d", "建模": "3d modeling", "三维建模": "3d modeling", "3d建模": "3d modeling",
+    "三维重建": "3d reconstruction", "重建": "reconstruction", "点云": "point cloud", "网格": "mesh",
+    "图片转3d": "image to 3d", "图生3d": "image to 3d", "文生3d": "text to 3d", "3d生成": "3d generation",
+    "高斯泼溅": "gaussian splatting", "神经辐射场": "nerf", "渲染": "rendering", "材质": "material", "贴图": "texture",
+    "游戏引擎": "game engine", "游戏": "game", "场景": "scene", "虚拟现实": "vr", "增强现实": "ar", "数字孪生": "digital twin"
+  },
+
+  "audio": {
+    "语音": "speech", "语音识别": "speech recognition", "语音转文字": "speech to text", "听写": "transcription",
+    "转录": "transcription", "语音合成": "text to speech", "文字转语音": "text to speech", "配音": "voice over",
+    "声音克隆": "voice cloning", "克隆声音": "voice cloning", "变声": "voice changer", "音频": "audio",
+    "音乐": "music", "音乐生成": "music generation", "作曲": "music generation", "唱歌": "singing", "歌声合成": "singing voice",
+    "降噪": "noise reduction", "人声分离": "vocal separation", "播客": "podcast", "声音": "voice"
+  },
+
+  "dev": {
+    "代码": "code", "编程": "coding", "写代码": "coding", "代码生成": "code generation", "代码补全": "code completion",
+    "代码审查": "code review", "编程助手": "coding assistant", "编辑器": "editor", "终端": "terminal",
+    "命令行": "cli", "命令行工具": "cli", "脚本": "script", "插件": "plugin", "扩展": "extension",
+    "框架": "framework", "库": "library", "组件": "component", "组件库": "component library", "模板": "template",
+    "脚手架": "boilerplate", "前端": "frontend", "后端": "backend", "全栈": "full stack", "网页": "web",
+    "网站": "website", "静态网站": "static site", "博客": "blog", "小程序": "mini program", "移动端": "mobile",
+    "安卓": "android", "苹果": "ios", "桌面应用": "desktop app", "桌面": "desktop", "跨平台": "cross platform",
+    "浏览器": "browser", "浏览器插件": "browser extension", "爬虫": "web scraper", "网页爬虫": "web scraper",
+    "抓取": "scraping", "数据抓取": "scraping", "自动化测试": "test automation", "测试": "testing",
+    "调试": "debugging", "性能": "performance", "监控": "monitoring", "日志": "logging", "部署工具": "deployment",
+    "容器": "container", "云原生": "cloud native", "服务器": "server", "无服务器": "serverless", "微服务": "microservices",
+    "接口": "api", "网关": "gateway", "数据库": "database", "关系数据库": "sql database", "缓存": "cache",
+    "消息队列": "message queue", "搜索引擎": "search engine", "全文搜索": "full text search", "搜索": "search",
+    "身份认证": "authentication", "登录": "authentication", "权限": "permissions", "加密": "encryption",
+    "安全": "security", "漏洞": "vulnerability", "渗透测试": "penetration testing", "密码管理": "password manager",
+    "版本控制": "version control", "持续集成": "ci", "开源": "open source", "低代码": "low code", "无代码": "no code",
+    "操作系统": "operating system", "虚拟机": "virtual machine", "嵌入式": "embedded", "硬件": "hardware",
+    "物联网": "iot", "机器人": "robot", "机械臂": "robot arm", "无人机": "drone", "自动驾驶": "autonomous driving",
+    "编译器": "compiler", "解释器": "interpreter", "游戏开发": "game development", "区块链": "blockchain"
+  },
+
+  "data": {
+    "数据": "data", "数据分析": "data analysis", "数据可视化": "data visualization", "可视化": "visualization",
+    "图表": "chart", "报表": "dashboard", "仪表盘": "dashboard", "表格": "spreadsheet", "电子表格": "spreadsheet",
+    "数据清洗": "data cleaning", "数据管道": "data pipeline", "大数据": "big data", "统计": "statistics",
+    "时间序列": "time series", "预测": "forecasting", "推荐系统": "recommendation system", "知识图谱": "knowledge graph",
+    "文档": "document", "文档解析": "document parsing", "解析": "parser", "格式转换": "converter", "转换": "converter",
+    "笔记": "notes", "知识管理": "knowledge management", "思维导图": "mind map", "白板": "whiteboard"
+  },
+
+  "finance": {
+    "交易": "trading", "量化": "quant", "量化交易": "quant trading", "算法交易": "algorithmic trading",
+    "高频交易": "high frequency trading", "回测": "backtesting", "策略": "strategy", "交易策略": "trading strategy",
+    "股票": "stock", "美股": "stock", "a股": "china stock", "港股": "hong kong stock", "期货": "futures",
+    "期权": "options", "外汇": "forex", "加密货币": "crypto", "币圈": "crypto", "比特币": "bitcoin", "以太坊": "ethereum",
+    "基金": "fund", "投资": "investing", "金融": "finance", "金融数据": "financial data", "行情": "market data",
+    "行情数据": "market data", "财报": "financial statements", "因子": "factor", "风控": "risk management",
+    "风险": "risk", "组合": "portfolio", "资产配置": "asset allocation", "记账": "bookkeeping", "会计": "accounting",
+    "支付": "payment", "钱包": "wallet", "发票": "invoice", "电商": "ecommerce", "营销": "marketing", "客服": "customer support",
+    "经济": "economics", "预测市场": "prediction market"
+  },
+
+  "design": {
+    "设计": "design", "审美": "aesthetics design", "美学": "aesthetics", "界面": "ui", "用户界面": "ui",
+    "交互": "interaction design", "用户体验": "ux", "网页设计": "web design", "平面设计": "graphic design",
+    "设计系统": "design system", "配色": "color palette", "颜色": "color", "字体": "font", "图标": "icon",
+    "插画": "illustration", "排版": "typography", "原型": "prototype", "线框图": "wireframe", "海报": "poster",
+    "品牌": "brand", "标志": "logo", "动效": "motion design", "像素": "pixel", "像素风": "pixel art",
+    "素材": "assets", "灵感": "inspiration", "幻灯片": "slides", "演示文稿": "presentation", "简历": "resume"
+  },
+
+  "productivity": {
+    "管理": "management", "管理工具": "management", "生成": "generation", "生成器": "generator", "中文": "chinese", "分词": "word segmentation",
+    "效率": "productivity", "效率工具": "productivity", "办公": "office", "邮件": "email", "日程": "calendar",
+    "日历": "calendar", "待办": "todo", "任务管理": "task management", "项目管理": "project management",
+    "协作": "collaboration", "写作": "writing", "阅读": "reading", "学习": "learning", "教育": "education",
+    "教程": "tutorial", "课程": "course", "面试": "interview", "求职": "job", "新闻": "news", "资讯": "news",
+    "订阅": "rss", "社交媒体": "social media", "下载": "downloader", "下载器": "downloader", "播放器": "player",
+    "电子书": "ebook", "论文": "paper", "学术": "academic", "医疗": "medical", "健康": "health", "法律": "legal",
+    "地图": "map", "天气": "weather", "聊天应用": "messaging", "输入法": "input method"
+  }
+}
