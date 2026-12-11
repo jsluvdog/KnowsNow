@@ -16,7 +16,20 @@ export function DayTag({ day, l, linkClass = "underline underline-offset-2" }: {
   );
 }
 
-export const unavailable = (name: string, l: L) => (l.week ? l.t.content.unavailableWeek : l.t.content.unavailable)(name);
+/** Day pages: "No new picks today. These are from <day>." when a source shows an earlier day's picks. */
+export function CarriedFrom({ from, l, className, linkClass = "underline underline-offset-2" }: { from?: string; l: L; className: string; linkClass?: string }) {
+  if (!from) return null;
+  const [before, after] = l.t.content.carried;
+  return (
+    <p className={className}>
+      {before}
+      <a className={linkClass} href={`/${l.lang}/d/${from}/`}><time dateTime={from}>{l.t.content.day(from)}</time></a>
+      {after}
+    </p>
+  );
+}
+
+export const unavailable =(name: string, l: L) => (l.week ? l.t.content.unavailableWeek : l.t.content.unavailable)(name);
 export const emptyGroup = (l: L) => (l.week ? l.t.content.emptyGroupWeek : l.t.content.emptyGroup);
 
 // One piece of news text in the page's language. /zh always shows the Chinese field;

@@ -6,6 +6,8 @@ export function switchLang(to: Lang) {
   try {
     localStorage.setItem(LANG_KEY, to);
   } catch {}
-  const path = window.location.pathname.replace(/^\/(en|zh)(?=\/|$)/, `/${to}`);
+  // "/" is the English page, so it behaves like /en/.
+  const here = window.location.pathname === "/" ? "/en/" : window.location.pathname;
+  const path = here.replace(/^\/(en|zh)(?=\/|$)/, `/${to}`);
   if (path !== window.location.pathname) window.location.href = path + window.location.search;
 }

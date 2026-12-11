@@ -1,4 +1,4 @@
-// Visual parameters for the bubbles and character, chosen by hand with a
+// Visual parameters for the bubbles and character, chosen by the owner with a
 // live slider panel and locked here. Nothing writes to the store at runtime.
 
 import { useSyncExternalStore } from "react";

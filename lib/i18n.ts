@@ -92,6 +92,8 @@ const en = {
     post: "Post",
     tags: "Tags",
     unavailable: (source: string) => `${source} is unavailable today.`,
+    // "No new picks today. These are from [Fri 27 Nov]."
+    carried: ["No new picks today. These are from ", "."] as [string, string],
     unavailableWeek: (source: string) => `${source} is unavailable this week.`,
     emptyGroup: "No posts in this group today.",
     emptyGroupWeek: "No posts in this group this week.",
@@ -187,6 +189,7 @@ const zh: Dict = {
     post: "原帖",
     tags: "标签",
     unavailable: (source: string) => `${source} 今日暂不可用。`,
+    carried: ["今日暂无新推送，以下为 ", " 的推送。"],
     unavailableWeek: (source: string) => `${source} 本周暂不可用。`,
     emptyGroup: "该分组今日暂无内容。",
     emptyGroupWeek: "该分组本周暂无内容。",

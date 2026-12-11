@@ -1,7 +1,7 @@
 import { type GhSource, type HfSource, type Issue, type XSource } from "@/lib/data";
 import { DICT, type Lang } from "@/lib/i18n";
 import { xGroupLabel } from "@/lib/x-groups";
-import { DayTag, Tags, Txt, XTime, emptyGroup, nameEn, unavailable, type L } from "./ContentText";
+import { CarriedFrom, DayTag, Tags, Txt, XTime, emptyGroup, nameEn, unavailable, type L } from "./ContentText";
 
 function Unavailable({ name, l }: { name: string; l: L }) {
   return <p className="mt-3 text-ink-2">{unavailable(name, l)}</p>;
@@ -67,6 +67,7 @@ function GhSection({ gh, l }: { gh: GhSource | null; l: L }) {
         <Unavailable name="GitHub" l={l} />
       ) : (
         <>
+          <CarriedFrom from={gh.from} l={l} className="mt-2 text-sm text-ink-2" />
           {gh.headline && <p className="mt-2 text-ink-2"><Txt zh={gh.headline} en={gh.headline_en} l={l} /></p>}
           <ol className="mt-4 space-y-6">
             {gh.items.map((it) => (
@@ -96,6 +97,7 @@ function HfSection({ hf, l }: { hf: HfSource | null; l: L }) {
         <Unavailable name="Hugging Face" l={l} />
       ) : (
         <>
+          <CarriedFrom from={hf.from} l={l} className="mt-2 text-sm text-ink-2" />
           {hf.headline && <p className="mt-2 text-ink-2"><Txt zh={hf.headline} en={hf.headline_en} l={l} /></p>}
           <ol className="mt-4 space-y-6">
             {hf.items.map((it) => (

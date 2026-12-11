@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-// Shapes of one day's or one week's KnowsNow output (see docs/data-format.md).
+// Shapes of one day's or one week's KnowsNow output (see BRIEF.md sections 4 and 4a).
 // Optional English fields sit next to the Chinese ones, same name with an _en suffix.
 // They come from data/<date>.en.json, merged at build time (see mergeEnglish below).
 type GhEn = { name_en?: string; tagline_en?: string; desc_en?: string; tags_en?: string[] };
@@ -25,8 +25,9 @@ export type XItem = {
 };
 export type XGroup = { title: string; title_en?: string; items: XItem[] };
 
-export type GhSource = { headline: string; headline_en?: string; items: GhItem[] };
-export type HfSource = { headline: string; headline_en?: string; items: HfItem[] };
+// `from`: set by withLatest when a day page shows an earlier day's picks.
+export type GhSource = { headline: string; headline_en?: string; items: GhItem[]; from?: string };
+export type HfSource = { headline: string; headline_en?: string; items: HfItem[]; from?: string };
 export type XSource = {
   headline: string; headline_en?: string; footer: string; footer_en?: string; hot: XHot[]; groups: XGroup[];
 };
@@ -151,6 +152,31 @@ export function loadDay(date: string): Day {
   return { kind: "day", date, ...loadSources(DATA_DIR, date).sources };
 }
 
+// GitHub and Hugging Face are pushed once a day, and a morning run can be cut short. A day
+// page without them shows the newest earlier picks from up to a week back, marked with `from`.
+// Only for display: the search archive keeps each item on the day it was pushed.
+const CARRY_DAYS = 7;
+
+export function withLatest(day: Day): Day {
+  const reach = new Date(`${day.date}T00:00:00Z`);
+  reach.setUTCDate(reach.getUTCDate() - CARRY_DAYS);
+  const earlier = listDates().filter((d) => d < day.date && d >= iso(reach));
+  const out: Day = { ...day };
+  if (!out.gh?.items.length) {
+    for (const d of earlier) {
+      const gh = loadDay(d).gh;
+      if (gh?.items.length) { out.gh = { ...gh, from: d }; break; }
+    }
+  }
+  if (!out.hf?.items.length) {
+    for (const d of earlier) {
+      const hf = loadDay(d).hf;
+      if (hf?.items.length) { out.hf = { ...hf, from: d }; break; }
+    }
+  }
+  return out;
+}
+
 /** Week ids that have a file in data/week/, newest first. */
 export function listWeeks(): string[] {
   if (!fs.existsSync(WEEK_DIR)) return [];
@@ -203,15 +229,22 @@ export function loadWeek(week: string): Week {
   return { kind: "week", week, from, to, pages, ...sources };
 }
 
-/** Paths (after /<lang>/) the Daily / Weekly toggle goes to; null = no week yet. */
-export function editionLinks(issue: Issue): { daily: string; weekly: string | null } {
+/**
+ * Paths (after /<lang>/) the Daily / Weekly toggle goes to; null = no week yet.
+ * Live pages (/<lang>/ and /<lang>/w/) link to live targets, dated pages to dated ones.
+ */
+export function editionLinks(issue: Issue, live = false): { daily: string; weekly: string | null } {
   const weeks = listWeeks();
+  const latestDay = listDates()[0];
   if (issue.kind === "week") {
-    return { daily: `d/${issue.pages[0] ?? listDates()[0]}/`, weekly: `w/${issue.week}/` };
+    const day = issue.pages[0] ?? latestDay;
+    const daily = live && day === latestDay ? "" : `d/${day}/`;
+    return { daily, weekly: live ? "w/" : `w/${issue.week}/` };
   }
+  // A week file that exists for this day, else the newest week.
   const own = weekOf(issue.date);
   const week = weeks.includes(own) ? own : weeks[0];
-  return { daily: `d/${issue.date}/`, weekly: week ? `w/${week}/` : null };
+  return { daily: live ? "" : `d/${issue.date}/`, weekly: week ? (live ? "w/" : `w/${week}/`) : null };
 }
 
 export { xGroupLabel } from "./x-groups";

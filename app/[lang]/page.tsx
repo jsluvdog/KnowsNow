@@ -1,16 +1,19 @@
+import type { Metadata } from "next";
+import { DayPage, dayMetadata } from "@/components/IssuePage";
 import { listDates } from "@/lib/data";
-import { isLang } from "@/lib/i18n";
+import { isLang, type Lang } from "@/lib/i18n";
 
-// /en and /zh -> the latest day in that language.
-export default async function LangHome({ params }: { params: Promise<{ lang: string }> }) {
+// /en/ and /zh/ show the newest day in place: every build re-renders them, so a refresh
+// after the next publish shows the new day. The dated page stays as the archive copy.
+type Props = { params: Promise<{ lang: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
-  const href = `/${isLang(lang) ? lang : "en"}/d/${listDates()[0]}/`;
-  return (
-    <>
-      <meta httpEquiv="refresh" content={`0; url=${href}`} />
-      <p className="p-8">
-        <a className="underline" href={href}>KnowsNow</a>
-      </p>
-    </>
-  );
+  return dayMetadata(isLang(lang) ? lang : "en", listDates()[0], true);
+}
+
+export default async function LatestDay({ params }: Props) {
+  const { lang } = await params;
+  const l: Lang = isLang(lang) ? lang : "en";
+  return <DayPage date={listDates()[0]} lang={l} live />;
 }

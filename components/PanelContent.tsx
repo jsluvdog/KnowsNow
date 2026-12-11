@@ -1,7 +1,7 @@
 import type { Issue, GhItem, GhSource, HfItem, HfSource, XSource } from "@/lib/data";
 import type { Src } from "@/lib/experience";
 import { xGroupLabel } from "@/lib/x-groups";
-import { DayTag, Tags, Txt, XTime, emptyGroup, nameEn, unavailable, type L } from "./ContentText";
+import { CarriedFrom, DayTag, Tags, Txt, XTime, emptyGroup, nameEn, unavailable, type L } from "./ContentText";
 
 // The glass panel's body: the same day or week as the plain HTML page, laid out for reading
 // inside the screen. GitHub and Hugging Face are cards; X is the hot list, then groups.
@@ -60,6 +60,7 @@ function GhBody({ gh, l, h }: { gh: GhSource | null; l: L; h: H }) {
   if (!gh || gh.items.length === 0) return <Unavailable name="GitHub" l={l} />;
   return (
     <>
+      <CarriedFrom from={gh.from} l={l} linkClass="panel-link underline underline-offset-2" className="panel-card mt-6 rounded-2xl px-5 py-4 font-mono text-[13px] text-ink-2" />
       <Lede zh={gh.headline} en={gh.headline_en} l={l} />
       <ol className="mt-6 grid gap-4 min-[1100px]:grid-cols-2">
         {gh.items.map((it) => (
@@ -74,6 +75,7 @@ function HfBody({ hf, l, h }: { hf: HfSource | null; l: L; h: H }) {
   if (!hf || hf.items.length === 0) return <Unavailable name="Hugging Face" l={l} />;
   return (
     <>
+      <CarriedFrom from={hf.from} l={l} linkClass="panel-link underline underline-offset-2" className="panel-card mt-6 rounded-2xl px-5 py-4 font-mono text-[13px] text-ink-2" />
       <Lede zh={hf.headline} en={hf.headline_en} l={l} />
       <ol className="mt-6 grid gap-4 min-[1100px]:grid-cols-2">
         {hf.items.map((it) => (

@@ -47,7 +47,11 @@ export function buildArchive(lang: Lang): string {
       }
     }
   }
+  // The same link can appear twice in one day (an X post listed under two groups);
+  // MiniSearch refuses duplicate ids, so keep only the first.
+  const seen = new Set<string>();
+  const unique = docs.filter((d) => !seen.has(d.id) && seen.add(d.id));
   const ms = new MiniSearch<ArchiveDoc>(INDEX_OPTIONS);
-  ms.addAll(docs);
+  ms.addAll(unique);
   return JSON.stringify(ms);
 }

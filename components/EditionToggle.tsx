@@ -28,7 +28,7 @@ function Glass() {
 type Links = { daily: string; weekly: string | null };
 
 // White liquid-glass segmented control. Once a week exists it is navigation: two links
-// between this page's day and week, keeping ?src= so the open source stays
+// between this page's day and week (BRIEF 4a), keeping ?src= so the open source stays
 // open. Before that, Weekly is a Radix radio that only shows "coming soon" in the greeting.
 export function EditionToggle({ current, links }: { current: Edition; links: Links }) {
   return links.weekly ? <EditionLinks current={current} links={{ ...links, weekly: links.weekly }} /> : <ComingSoon />;
